@@ -9,6 +9,7 @@ import {
   RetroField,
   RetroHint,
   RetroInput,
+  RetroLink,
   RetroTextarea,
 } from "@/components/retro/retro-ui";
 
@@ -236,7 +237,6 @@ export function ImageCompressTool() {
   const [quality, setQuality] = useState(0.7);
   const [inSize, setInSize] = useState<number | null>(null);
   const [outSize, setOutSize] = useState<number | null>(null);
-  const [compare, setCompare] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const [imgDimensions, setImgDimensions] = useState({ width: 0, height: 0 });
 
@@ -309,28 +309,32 @@ export function ImageCompressTool() {
     }
   };
 
+  const reset = () => {
+    setSrc("");
+    setOut("");
+    setInSize(null);
+    setOutSize(null);
+    setImgDimensions({ width: 0, height: 0 });
+  };
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {!src ? (
         <div
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onClick={() => document.getElementById("image-upload-input")?.click()}
-          className={`group relative flex min-h-[320px] cursor-pointer flex-col items-center justify-center rounded-2xl border-4 border-dashed p-8 text-center transition-all ${
+          className={`group flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-2xl border-4 border-dashed p-8 text-center transition-all ${
             isDragging
-              ? "border-amber-400 bg-amber-50 dark:border-amber-500 dark:bg-amber-950/30"
-              : "border-black/30 bg-[#fef3c7]/50 hover:border-black/50 hover:bg-[#fef3c7]/70 dark:border-white/20 dark:bg-zinc-950/40 dark:hover:border-white/40 dark:hover:bg-zinc-950/60"
+              ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/30"
+              : "border-black/40 bg-white/50 hover:border-black hover:bg-white/80 dark:border-white/30 dark:bg-zinc-900/50 dark:hover:border-white dark:hover:bg-zinc-900/80"
           }`}
         >
-          <div className="mb-6 text-6xl transition-transform group-hover:scale-110">🖼️</div>
-          <h3 className="text-xl font-black">拖放或点击上传图片</h3>
-          <p className="mt-2 text-sm opacity-70">支持 JPG、PNG、WebP、GIF 格式</p>
-          <div className="mt-4">
-            <RetroHint tone="info">
-              🔒 所有处理在本地完成，图片不会上传到任何服务器
-            </RetroHint>
-          </div>
+          <div className="mb-4 text-5xl">📷</div>
+          <p className="text-lg font-black">点击或拖拽上传图片</p>
+          <p className="mt-2 text-sm opacity-60">支持 JPG / PNG / WebP / GIF</p>
+          <p className="mt-4 text-xs opacity-40">🔒 本地处理，隐私安全</p>
           <input
             id="image-upload-input"
             type="file"
@@ -341,9 +345,9 @@ export function ImageCompressTool() {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold">压缩质量</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-black/20 bg-white/50 p-4 dark:border-white/10 dark:bg-zinc-900/50">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-bold">压缩质量:</span>
               <div className="flex gap-2">
                 {[0.5, 0.7, 0.85, 1].map((q) => (
                   <RetroButton
@@ -356,76 +360,65 @@ export function ImageCompressTool() {
                 ))}
               </div>
             </div>
-            <RetroButton variant="ghost" onClick={() => { setSrc(""); setOut(""); setInSize(null); setOutSize(null); }}>
-              重新上传
+            <RetroButton variant="ghost" onClick={reset}>
+              ✕ 重新上传
             </RetroButton>
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold">原图</span>
+                <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-bold dark:bg-zinc-700">
+                  {prettyBytes(inSize)}
+                </span>
+              </div>
+              <div className="overflow-hidden rounded-xl border-2 border-black/20 bg-zinc-100 dark:border-white/10 dark:bg-zinc-800">
+                <img src={src} alt="原图" className="h-auto w-full object-contain" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold">压缩后</span>
+                <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200">
+                  {prettyBytes(outSize)} (-{savingsPercent}%)
+                </span>
+              </div>
+              <div className="overflow-hidden rounded-xl border-2 border-black/20 bg-zinc-100 dark:border-white/10 dark:bg-zinc-800">
+                <img src={out} alt="压缩后" className="h-auto w-full object-contain" />
+              </div>
+            </div>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff]">
+            <div className="rounded-xl border-2 border-black bg-white p-4 text-center shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff]">
               <p className="text-xs font-bold opacity-60">原始大小</p>
               <p className="mt-2 text-2xl font-black">{prettyBytes(inSize)}</p>
             </div>
-            <div className="rounded-xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff]">
+            <div className="rounded-xl border-2 border-black bg-white p-4 text-center shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff]">
               <p className="text-xs font-bold opacity-60">压缩后大小</p>
               <p className="mt-2 text-2xl font-black text-emerald-600 dark:text-emerald-400">{prettyBytes(outSize)}</p>
             </div>
-            <div className="rounded-xl border-2 border-black bg-white p-4 shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff]">
+            <div className="rounded-xl border-2 border-black bg-amber-100 p-4 text-center shadow-[3px_3px_0_0_#000] dark:border-white dark:bg-amber-950 dark:shadow-[3px_3px_0_0_#fff]">
               <p className="text-xs font-bold opacity-60">节省空间</p>
               <p className="mt-2 text-2xl font-black text-amber-600 dark:text-amber-400">{savingsPercent}%</p>
             </div>
           </div>
 
-          <div className="rounded-2xl border-4 border-black bg-[#fef3c7] p-4 shadow-[6px_6px_0_0_#000] dark:border-white dark:bg-zinc-950 dark:shadow-[6px_6px_0_0_#fff]">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-bold">对比效果</span>
-              <span className="text-xs opacity-60">拖动滑块查看压缩前后</span>
-            </div>
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl border-2 border-black/20 bg-zinc-100 dark:border-white/10 dark:bg-zinc-800">
-              <div className="absolute inset-0 h-full w-full">
-                <img src={src} alt="原始" className="absolute inset-0 h-full w-full object-contain" />
-              </div>
-              <div className="absolute inset-y-0 left-0 h-full overflow-hidden border-r-2 border-black dark:border-white" style={{ width: `${compare}%` }}>
-                <div className="absolute inset-0 h-full w-full">
-                  <img src={out} alt="压缩后" className="absolute inset-0 h-full w-full object-contain" />
-                </div>
-              </div>
-              <div className="absolute left-3 top-3 rounded-lg border-2 border-black bg-black/80 px-2 py-1 text-xs font-bold text-white shadow-[2px_2px_0_0_#000] dark:border-white">
-                原始
-              </div>
-              <div className="absolute right-3 top-3 rounded-lg border-2 border-black bg-emerald-600/90 px-2 py-1 text-xs font-bold text-white shadow-[2px_2px_0_0_#000] dark:border-white">
-                压缩后
-              </div>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={compare}
-              onChange={(e) => setCompare(Number(e.target.value))}
-              className="mt-3 w-full accent-black dark:accent-white"
-            />
-          </div>
+          {imgDimensions.width > 0 && (
+            <p className="text-center text-xs opacity-50">
+              尺寸: {imgDimensions.width} × {imgDimensions.height} px
+            </p>
+          )}
 
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={out}
-              download="compressed.jpg"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-black bg-black px-6 py-3 text-sm font-bold text-white shadow-[4px_4px_0_0_#000] transition hover:-translate-y-0.5 dark:border-white dark:bg-white dark:text-black dark:shadow-[4px_4px_0_0_#fff]"
-            >
-              <span>📥</span>
+          <div className="flex justify-center gap-3">
+            <RetroLink href={out} download="compressed.jpg">
               下载压缩图片
-            </a>
-            <RetroButton onClick={() => { setSrc(""); setOut(""); setInSize(null); setOutSize(null); }}>
+            </RetroLink>
+            <RetroButton onClick={reset}>
               压缩其他图片
             </RetroButton>
           </div>
-
-          {imgDimensions.width > 0 && (
-            <p className="text-center text-xs opacity-50">
-              图片尺寸: {imgDimensions.width} × {imgDimensions.height} px
-            </p>
-          )}
         </>
       )}
     </div>

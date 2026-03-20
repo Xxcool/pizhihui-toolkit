@@ -27,18 +27,20 @@ export function SiteHeader() {
                 >
                   {category}
                 </Link>
-                <div className="absolute left-0 top-full mt-0 w-64 translate-y-1 rounded-xl border-2 border-black bg-white p-2 opacity-0 shadow-[5px_5px_0_0_#000] transition-all group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 dark:border-white dark:bg-zinc-900 dark:shadow-[5px_5px_0_0_#fff]">
-                  <div className="max-h-64 overflow-auto pr-1">
-                    {list.map((tool) => (
-                      <Link
-                        key={tool.id}
-                        href={`/tool/${tool.id}`}
-                        className="block rounded-md px-2 py-1.5 transition hover:bg-black/10 dark:hover:bg-white/10"
-                      >
-                        <p className="text-xs font-bold">{tool.description}</p>
-                        <p className="mt-0.5 text-[10px] opacity-60">{tool.name}</p>
-                      </Link>
-                    ))}
+                <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition-all group-hover:visible group-hover:opacity-100">
+                  <div className="w-64 rounded-xl border-2 border-black bg-white p-2 shadow-[5px_5px_0_0_#000] dark:border-white dark:bg-zinc-900 dark:shadow-[5px_5px_0_0_#fff]">
+                    <div className="max-h-64 overflow-auto pr-1">
+                      {list.map((tool) => (
+                        <Link
+                          key={tool.id}
+                          href={`/tool/${tool.id}`}
+                          className="block rounded-md px-2 py-1.5 transition hover:bg-black/10 dark:hover:bg-white/10"
+                        >
+                          <p className="text-xs font-bold">{tool.description}</p>
+                          <p className="mt-0.5 text-[10px] opacity-60">{tool.name}</p>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

@@ -120,6 +120,40 @@ export function RetroButton({
   );
 }
 
+export function RetroLink({
+  className,
+  tone,
+  variant,
+  children,
+  ...props
+}: {
+  tone?: Exclude<RetroTone, "default">;
+  variant?: "solid" | "ghost";
+  children: React.ReactNode;
+} & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  const solid =
+    "inline-block rounded-lg border-2 border-black px-4 py-2 text-sm font-bold shadow-[3px_3px_0_0_#000] transition hover:-translate-y-0.5 active:translate-y-0 bg-white text-black no-underline";
+  const solidDark =
+    "dark:border-white dark:bg-zinc-950 dark:shadow-[3px_3px_0_0_#fff] dark:text-white";
+  const ghost = "rounded-lg border-2 border-black/30 bg-transparent px-3 py-2 text-sm font-bold text-black no-underline dark:border-white/30 dark:text-white";
+
+  return (
+    <a
+      {...props}
+      className={cn(
+        variant === "ghost" ? ghost : solid,
+        variant === "ghost" ? "" : solidDark,
+        tone === "danger" ? "!border-red-400 !text-red-600 dark:!text-red-400" : "",
+        tone === "success" ? "!border-green-400 !text-green-600 dark:!text-green-400" : "",
+        tone === "info" ? "!border-sky-400 !text-sky-600 dark:!text-sky-400" : "",
+        className
+      )}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function RetroInput({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
